@@ -7,6 +7,7 @@ Atlas Briefings is a one-day workshop. You and your coding agent deploy a travel
 - Install the tools in [SETUP.md](SETUP.md), then `make init`.
 - Inside `apps/<service>/`: `npm ci`, `npm run dev` and `npm test`.
 - For the repo: `make verify`, `make deploy SERVICE=catalogue-api` or `SERVICE=chat-service`, `make deploy-frontend`, `make outputs`, `make smoke` and `make plan`.
+- `make verify` also runs by itself when an agent finishes a turn and before every commit.
 - The person runs `make apply`.
 
 ## Testing
@@ -50,6 +51,8 @@ Atlas Briefings is a one-day workshop. You and your coding agent deploy a travel
 - Commit after each finished step with a short message such as `step N`.
 - Never rewrite history.
   Do instead: add a new commit.
+- Never commit with --no-verify.
+  Do instead: fix what make verify reports.
 
 ## Boundaries
 
