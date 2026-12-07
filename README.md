@@ -1,0 +1,153 @@
+# Atlas Briefings
+
+This repository is a one-day workshop. You deploy a small travel site into your own AWS account, then change it with your coding agent. A visitor browses five trips and can ask an assistant for a short briefing.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  user(["Visitor browser"]) -->|HTTPS| cf["CloudFront"]
+  cf -->|"static files"| s3[("S3 bucket: frontend")]
+  cf -->|"/api/* and /ws/* via VPC origin"| alb
+
+  subgraph vpc["VPC in eu-west-1, private subnets in 2 zones"]
+    alb["Internal load balancer"]
+    alb -->|"/api/*"| cat["Fargate: catalogue-api :3000"]
+    alb -->|"/ws/*"| chat["Fargate: chat-service :3001"]
+    ep{{"VPC endpoints: ECR, Logs, Bedrock Runtime, S3, DynamoDB"}}
+    cat --> ep
+    chat --> ep
+  end
+
+  ep --> ddb[("DynamoDB: catalogue")]
+  ep --> br["Amazon Bedrock: the active model profile"]
+
+  cat -. "logs" .-> cw["CloudWatch: logs, metrics, dashboard, alarms"]
+  chat -. "logs" .-> cw
+  alb -. "metrics" .-> cw
+  br -. "invocation logs" .-> cw
+```
+
+The visitor's browser talks only to CloudFront, the public HTTPS address.
+CloudFront serves the pages from a private S3 bucket, a file store that is not open to the internet.
+Calls to `/api/*` and `/ws/*` go to a private load balancer, which sends each one to the right container.
+The catalogue container reads trips from DynamoDB, a database table. The chat container asks Amazon Bedrock, the model service, for a briefing.
+The containers run in private subnets and reach AWS through VPC endpoints, so they have no public address and no path to the open internet.
+Logs, metrics, a dashboard and alarms land in CloudWatch, so you can see what the system is doing.
+
+The reasons for this shape are in `docs/adr/`.
+
+The assistant runs on the profile selected by `model_profile` (see `infra/model-profiles.json`).
+
+## Before you start
+
+Install the tools listed in `SETUP.md`. Check each one:
+
+- AWS CLI v2: `aws --version`
+- Terraform 1.9 or newer: `terraform version`
+- Docker (or Podman): `docker info`
+- Node.js 26, the latest LTS: `node -v`
+- git: `git --version`
+- uv: `uv --version`
+- TFLint, needed for step 3: `tflint --version` (install the release for your system, see `SETUP.md`)
+- Checkov, needed for step 3: `uv tool install checkov` then `checkov --version`
+- A coding agent: Codex, Claude Code, Cursor, or similar
+
+## Sign in to AWS
+
+Use `aws login`, or the credentials method you are given on the day. Then confirm:
+
+```
+aws sts get-caller-identity
+```
+
+The Region is eu-west-1.
+
+## Deploy the base
+
+```
+make init
+make apply
+```
+
+The first apply takes about 15 to 20 minutes because CloudFront needs time to create the private connection. This is a good moment to listen to the talk.
+
+`make apply` creates the platform. The services exist, but they have no running tasks until you deploy an image.
+
+## Deploy the hello world
+
+```
+make deploy SERVICE=catalogue-api
+make deploy-frontend
+make outputs
+```
+
+Open the site URL that `make outputs` prints.
+
+## Exercises
+
+Follow `PROMPTS.md`.
+
+| Step | What you do |
+|---|---|
+| A | Deploy the hello world and open the site |
+| 0 | Install the skill and write AGENTS.md |
+| 1 | Build the catalogue API |
+| 2 | Build the chat service |
+| 3 | Add ESLint, TFLint and Checkov |
+| 4 | Debug a failure with the AWS tools |
+| 5 | Read model behaviour from the dashboard and the logs |
+
+Every step ends with `make verify` (tests, plus ESLint, TFLint and Checkov once configured).
+
+## Repository layout
+
+```
+.
+├── README.md                 this page
+├── PROMPTS.md                the exercise prompts
+├── SETUP.md                  tools to install
+├── Makefile                  deploy and helper commands
+├── apps/
+│   ├── frontend/             static site, no build step
+│   ├── catalogue-api/        hello world on this branch
+│   └── chat-service/         created in step 2
+├── templates/
+│   └── api-boilerplate/      starting point for a service, do not edit it
+├── skills/                   procedures for your coding agent
+├── harness/
+│   └── reference/            a reference AGENTS.md if you want to compare
+├── contracts/                API, chat frames and the five trips
+├── docs/
+│   └── adr/                  why the architecture is this shape
+├── infra/                    Terraform for the AWS platform
+└── scripts/                  deploy and helper commands
+```
+
+## Troubleshooting
+
+Start with `make preflight`. It checks the most common problems.
+
+The Bedrock model may take up to 15 minutes after the first call.
+
+"`<model>` is not available for this account" means the account has no quota for that model yet. Check the Service Quotas value for the model. It will be 0. Run `make apply MODEL_PROFILE=<a profile that passed preflight>` and then `make deploy SERVICE=chat-service`, and ask your facilitator.
+
+"Your account must be verified before you can add new CloudFront resources" means AWS Support must verify the account.
+
+Docker must be running and able to build `linux/arm64`.
+
+An `AccessDenied` for Bedrock can come from an organization policy that blocks a Region used by the EU inference profile.
+
+Invocation logging conflicts when the account already has a logging configuration. Bedrock allows one logging configuration per account and Region. If apply fails on that resource, set `enable_bedrock_invocation_logging` to false in a private `terraform.tfvars` (do not commit it) and apply again, or ask your facilitator.
+
+## Clean up
+
+```
+make destroy
+```
+
+This empties the site bucket and the container repositories, then deletes the stack.
+
+## Note
+
+Atlas Briefings is a workshop demo. The look is inspired by a public site. There is no affiliation.

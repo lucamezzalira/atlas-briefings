@@ -1,0 +1,31 @@
+{
+  "profiles": {
+    "sonnet-5-5": {
+      "model_id": "eu.anthropic.claude-sonnet-5-5",
+      "base_model_id": "anthropic.claude-sonnet-5-5",
+      "global": false,
+      "max_tokens": 4096,
+      "request_fields": {
+        "thinking": { "type": "adaptive" },
+        "output_config": { "effort": "medium" }
+      }
+    },
+    "sonnet-4-6": {
+      "model_id": "eu.anthropic.claude-sonnet-4-6",
+      "base_model_id": "anthropic.claude-sonnet-4-6",
+      "global": false,
+      "max_tokens": 4096,
+      "request_fields": {
+        "thinking": { "type": "adaptive" },
+        "output_config": { "effort": "medium" }
+      }
+    },
+    "ergo": {
+      "model_id": "global.amazon.ergo-1.0",
+      "base_model_id": "amazon.ergo-1.0",
+      "global": true,
+      "max_tokens": 8192,
+      "request_fields": {}
+    }
+  }
+}

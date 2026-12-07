@@ -1,0 +1,8 @@
+node_modules/
+.terraform/
+*.tfstate*
+terraform.tfvars
+.DS_Store
+*.log
+scripts/.preflight/
+.verify/

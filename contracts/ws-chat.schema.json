@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas.example/contracts/ws-chat.schema.json",
+  "title": "Atlas Briefings chat protocol",
+  "description": "JSON text frames exchanged over the WebSocket at /ws/chat. The server validates every client frame against $defs/ClientMessage.",
+  "$defs": {
+    "ClientMessage": {
+      "type": "object",
+      "required": ["type", "id", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "user_message" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "destination": { "type": "string", "maxLength": 80 },
+        "tripType": { "type": "string", "enum": ["family", "ski", "sea"] }
+      }
+    },
+    "ServerReady": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": { "type": { "const": "ready" } }
+    },
+    "ServerDelta": {
+      "type": "object",
+      "required": ["type", "id", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "assistant_delta" },
+        "id": { "type": "string" },
+        "text": { "type": "string" }
+      }
+    },
+    "ServerDone": {
+      "type": "object",
+      "required": ["type", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "assistant_done" },
+        "id": { "type": "string" },
+        "usage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "inputTokens": { "type": "integer" },
+            "outputTokens": { "type": "integer" }
+          }
+        }
+      }
+    },
+    "ServerError": {
+      "type": "object",
+      "required": ["type", "code", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "error" },
+        "id": { "type": "string" },
+        "code": { "enum": ["validation_error", "busy", "rate_limited", "assistant_unavailable"] },
+        "message": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "ServerMessage": {
+      "oneOf": [
+        { "$ref": "#/$defs/ServerReady" },
+        { "$ref": "#/$defs/ServerDelta" },
+        { "$ref": "#/$defs/ServerDone" },
+        { "$ref": "#/$defs/ServerError" }
+      ]
+    }
+  }
+}

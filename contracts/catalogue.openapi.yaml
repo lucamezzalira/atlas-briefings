@@ -1,0 +1,111 @@
+openapi: 3.0.3
+info:
+  title: Atlas Briefings catalogue API
+  version: "1.0.0"
+  description: Read-only catalogue of trips. Served by the catalogue-api service behind CloudFront at /api/*.
+servers:
+  - url: /
+paths:
+  /health:
+    get:
+      summary: Liveness check used by the load balancer
+      responses:
+        "200":
+          description: The service is running
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+  /api/catalogue:
+    get:
+      summary: List every trip in the catalogue
+      responses:
+        "200":
+          description: All items
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Trip"
+        "500":
+          description: The table could not be read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/catalogue/{id}:
+    get:
+      summary: Get one trip
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[a-z0-9-]{1,40}$"
+      responses:
+        "200":
+          description: The trip
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+        "400":
+          description: The id does not match the pattern
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: No trip with this id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: The table could not be read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    Trip:
+      type: object
+      required: [id, name, country, tripType, priceFrom, nights, summary, art]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        country:
+          type: string
+        tripType:
+          type: string
+          enum: [family, ski, sea]
+        priceFrom:
+          type: number
+          description: Price in euros per person
+        nights:
+          type: integer
+        summary:
+          type: string
+        art:
+          type: string
+          enum: [alpine, lake, coast, beach, aurora]
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atlas Briefings</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header>
+    <nav class="nav" aria-label="Primary">
+      <a class="brand" href="#top" data-site-name>Atlas Briefings</a>
+      <div class="nav-links">
+        <a href="#trips">Trips</a>
+        <a href="#how">How it works</a>
+        <a href="#assistant" id="assistant-link">Assistant</a>
+      </div>
+      <button type="button" class="button primary js-open-chat">Ask the assistant</button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-art" id="hero-art"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-copy">
+        <h1>Your trip briefing, written in seconds.</h1>
+        <p>Five trips, one assistant, and a short note you can read before you pack.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#trips">Browse trips</a>
+          <button type="button" class="button hero-secondary js-open-chat">Ask the assistant</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="At a glance">
+      <div class="wrap stats-row">
+        <p><strong id="trip-count">-</strong><span>trips</span></p>
+        <p><strong>3</strong><span>trip types</span></p>
+        <p><strong>1</strong><span>assistant</span></p>
+      </div>
+    </section>
+
+    <section id="trips" class="section">
+      <div class="wrap">
+        <p class="eyebrow">Trips</p>
+        <h2>A small catalogue, ready to browse.</h2>
+        <div class="filters" id="filters" role="group" aria-label="Filter by trip type"></div>
+        <div id="catalogue" class="grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="how" class="section">
+      <div class="wrap">
+        <p class="eyebrow">How it works</p>
+        <h2>Three steps, then you decide.</h2>
+        <div class="steps">
+          <article class="card">
+            <p class="step-num">01</p>
+            <h3>Browse</h3>
+            <p>Look through the trips and keep the ones that match how you like to travel.</p>
+          </article>
+          <article class="card">
+            <p class="step-num">02</p>
+            <h3>Ask</h3>
+            <p>Pick a destination and ask for a briefing. The answer shows up as it is written.</p>
+          </article>
+          <article class="card">
+            <p class="step-num">03</p>
+            <h3>Decide</h3>
+            <p>Use the briefing, the price and the number of nights. Nothing here books a seat.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Atlas Briefings is a workshop demo, not a real travel company.</p>
+      <p id="build-date"></p>
+    </div>
+  </footer>
+
+  <button type="button" class="launcher js-open-chat">Ask the assistant</button>
+
+  <div id="chat-panel" class="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chat-title" hidden>
+    <div class="chat-head">
+      <div>
+        <h2 id="chat-title">Assistant</h2>
+        <p id="chat-status" aria-live="polite">Connecting...</p>
+      </div>
+      <button type="button" class="button secondary" id="chat-close">Close</button>
+    </div>
+    <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+    <p class="chat-retry"><button type="button" class="button secondary" id="chat-retry" hidden>Try again</button></p>
+    <form id="chat-form" class="chat-form">
+      <label for="chat-text">Message</label>
+      <div class="chat-row">
+        <input id="chat-text" name="text" type="text" maxlength="1000" autocomplete="off" disabled>
+        <button type="submit" class="button primary" id="chat-send" disabled>Send</button>
+      </div>
+    </form>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
