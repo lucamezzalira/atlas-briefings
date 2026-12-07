@@ -1,4 +1,5 @@
 export async function healthRoutes(app) {
+  // Returns {"status":"ok"}.
   app.get("/health", {
     schema: {
       response: {
