@@ -1,7 +1,5 @@
 region                             = "eu-west-1"
 name_prefix                        = "atlas"
 model_profile                      = "sonnet-4-6"
-monthly_budget_usd                 = 30
-alert_email                        = ""
 release_channel                    = "stable"
 enable_bedrock_invocation_logging  = true

@@ -21,18 +21,6 @@ variable "model_profile" {
   }
 }
 
-variable "monthly_budget_usd" {
-  type        = number
-  default     = 30
-  description = "Monthly cost budget in USD."
-}
-
-variable "alert_email" {
-  type        = string
-  default     = ""
-  description = "Email for the budget alert. Leave empty to skip the email."
-}
-
 variable "release_channel" {
   type        = string
   default     = "stable"
