@@ -255,8 +255,8 @@ export async function readReply(chat, timeoutMs = 2000) {
   throw new Error(`timed out waiting for a reply: ${JSON.stringify(frames)}`);
 }
 
-export async function start(buildApp, bedrock) {
-  const app = buildApp({ clients: { bedrock } });
+export async function start(buildApp, bedrock, options = {}) {
+  const app = buildApp({ clients: { bedrock }, now: options.now });
   await app.listen({ port: 0, host: "127.0.0.1" });
   const address = app.server.address();
   const port = address && typeof address === "object" ? address.port : 0;
@@ -269,8 +269,8 @@ export async function start(buildApp, bedrock) {
   };
 }
 
-export async function withChat(buildApp, bedrock, run) {
-  const server = await start(buildApp, bedrock);
+export async function withChat(buildApp, bedrock, run, options = {}) {
+  const server = await start(buildApp, bedrock, options);
   const chat = openChat(server.port);
   try {
     await chat.untilOpen();

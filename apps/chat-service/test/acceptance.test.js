@@ -245,9 +245,17 @@ test("AC-13 only the last 10 turns are sent after 12 completed turns", async () 
     const number = String(calls.length).padStart(2, "0");
     return { stream: streamFrom(deltaEvents([`turn/${number}/assistant`])) };
   });
+  let clock = 0;
   await withChat(buildApp, bedrock, async (chat) => {
     await chat.nextFrame();
-    for (let number = 1; number <= 12; number += 1) {
+    for (let number = 1; number <= 10; number += 1) {
+      const label = String(number).padStart(2, "0");
+      chat.send(userMessage(`hist-${label}`, `turn/${label}/user`));
+      const frames = await readReply(chat);
+      assert.equal(frames.at(-1).type, "assistant_done");
+    }
+    clock += 60_000;
+    for (let number = 11; number <= 12; number += 1) {
       const label = String(number).padStart(2, "0");
       chat.send(userMessage(`hist-${label}`, `turn/${label}/user`));
       const frames = await readReply(chat);
@@ -268,7 +276,7 @@ test("AC-13 only the last 10 turns are sent after 12 completed turns", async () 
     assert.equal(history.includes("turn/12/assistant"), true);
     assert.equal(history.includes("turn/13/user"), true);
     assert.equal(messages[messages.length - 1].role, "user");
-  });
+  }, { now: () => clock });
 });
 
 test("AC-14 tripType and destination are included in the text sent to the model", async () => {

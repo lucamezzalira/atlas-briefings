@@ -1,0 +1,52 @@
+[
+  {
+    "id": "dolomites-ski",
+    "name": "Dolomites Powder Week",
+    "country": "Italy",
+    "tripType": "ski",
+    "priceFrom": 1290,
+    "nights": 7,
+    "summary": "Seven nights in a Val Gardena chalet with lift passes included.",
+    "art": "alpine"
+  },
+  {
+    "id": "garda-family",
+    "name": "Lake Garda Family Escape",
+    "country": "Italy",
+    "tripType": "family",
+    "priceFrom": 890,
+    "nights": 5,
+    "summary": "A lakeside apartment close to the theme parks, with a private beach day.",
+    "art": "lake"
+  },
+  {
+    "id": "amalfi-sea",
+    "name": "Amalfi Coast Sailing",
+    "country": "Italy",
+    "tripType": "sea",
+    "priceFrom": 1650,
+    "nights": 6,
+    "summary": "Sail between Positano and Capri with a skipper and a local guide.",
+    "art": "coast"
+  },
+  {
+    "id": "algarve-family",
+    "name": "Algarve Sun and Sand",
+    "country": "Portugal",
+    "tripType": "family",
+    "priceFrom": 960,
+    "nights": 7,
+    "summary": "A kids club, calm beaches and a pool at every stay.",
+    "art": "beach"
+  },
+  {
+    "id": "tromso-ski",
+    "name": "Tromso Ski and Northern Lights",
+    "country": "Norway",
+    "tripType": "ski",
+    "priceFrom": 1980,
+    "nights": 6,
+    "summary": "Day skiing in the fjords and an evening aurora chase.",
+    "art": "aurora"
+  }
+]
