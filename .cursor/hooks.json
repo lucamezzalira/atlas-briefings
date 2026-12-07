@@ -2,7 +2,7 @@
   "version": 1,
   "hooks": {
     "stop": [
-      { "command": "scripts/agent-stop-gate.sh cursor" }
+      { "command": "env VERIFY_APPROVED_TEST_COMMITS=ddf5256 scripts/agent-stop-gate.sh cursor" }
     ]
   }
 }

@@ -6,7 +6,8 @@ Atlas Briefings is a one-day workshop. You and your coding agent deploy a travel
 
 - Install the tools in [SETUP.md](SETUP.md), then `make init`.
 - Inside `apps/<service>/`: `npm ci`, `npm run dev` and `npm test`.
-- For the repo: `make verify`, `make deploy SERVICE=catalogue-api` or `SERVICE=chat-service`, `make deploy-frontend`, `make outputs`, `make smoke` and `make plan`.
+- For the repo: `make lint`, `make verify`, `make deploy SERVICE=catalogue-api` or `SERVICE=chat-service`, `make deploy-frontend`, `make outputs`, `make smoke` and `make plan`.
+- `make lint` runs ESLint (`npm run lint`), TFLint (`tflint --config=.tflint.hcl --chdir=infra`) and Checkov (`checkov -d infra --framework terraform --compact`).
 - `make verify` also runs by itself when an agent finishes a turn and before every commit.
 - The person runs `make apply`.
 
@@ -21,6 +22,7 @@ Atlas Briefings is a one-day workshop. You and your coding agent deploy a travel
 
 ## What done means
 
+- A change is done when `make verify` exits 0.
 - `make verify` exits 0 and the image builds for linux/arm64.
 - After a deploy, `make smoke` passes and the new behaviour is visible at the URL from `make outputs`.
 - Reply with the files changed, the commands and their results, the URL you checked, and anything left for a person to decide.

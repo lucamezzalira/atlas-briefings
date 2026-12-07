@@ -7,6 +7,10 @@ resource "aws_dynamodb_table" "catalogue" {
     name = "id"
     type = "S"
   }
+
+  point_in_time_recovery {
+    enabled = true
+  }
 }
 
 resource "aws_dynamodb_table_item" "catalogue" {

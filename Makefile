@@ -1,4 +1,4 @@
-.PHONY: help init plan preflight apply outputs deploy deploy-frontend smoke verify teammate-change revert-change destroy
+.PHONY: help init plan preflight apply outputs deploy deploy-frontend smoke verify lint teammate-change revert-change destroy
 
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-18s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -32,6 +32,11 @@ smoke: ## Check the deployed site
 
 verify: ## Run the tests of every service and the quality checks that are configured
 	./scripts/verify.sh
+
+lint: ## Run ESLint, TFLint and Checkov
+	npm run lint
+	tflint --config="$(CURDIR)/.tflint.hcl" --chdir=infra
+	checkov -d infra --framework terraform --compact --config-file .checkov.yaml
 
 teammate-change: ## Apply the change from your teammate
 	@terraform -chdir=infra apply -auto-approve -no-color -var release_channel=canary > /tmp/atlas-teammate-change.log 2>&1 \

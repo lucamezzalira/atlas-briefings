@@ -38,9 +38,10 @@ resource "aws_lb" "app" {
   name               = "${var.name_prefix}-alb"
   internal           = true
   load_balancer_type = "application"
-  security_groups    = [aws_security_group.alb.id]
-  subnets            = aws_subnet.private[*].id
-  idle_timeout       = 120
+  security_groups            = [aws_security_group.alb.id]
+  subnets                    = aws_subnet.private[*].id
+  idle_timeout               = 120
+  drop_invalid_header_fields = true
 }
 
 resource "aws_lb_target_group" "catalogue" {
