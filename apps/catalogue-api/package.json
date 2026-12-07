@@ -4,5 +4,17 @@
   "type": "module",
   "engines": {
     "node": ">=26"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1186.0",
+    "@aws-sdk/lib-dynamodb": "^3.1186.0",
+    "fastify": "^5.12.8",
+    "fastify-type-provider-zod": "^7.0.0",
+    "zod": "^4.6.7"
   }
 }
