@@ -408,7 +408,36 @@ footer p { margin: 0 0 6px; }
 
 .bubble p {
   margin: 0;
+}
+
+.bubble.user p {
   white-space: pre-wrap;
+}
+
+.bubble-body h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.bubble-body p,
+.bubble-body ul,
+.bubble-body ol {
+  margin: 0 0 8px;
+}
+
+.bubble-body p:last-child,
+.bubble-body ul:last-child,
+.bubble-body ol:last-child {
+  margin-bottom: 0;
+}
+
+.bubble-body ul,
+.bubble-body ol {
+  padding-left: 1.2rem;
+}
+
+.bubble-body li + li {
+  margin-top: 4px;
 }
 
 .bubble.user {
