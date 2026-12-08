@@ -100,6 +100,29 @@ Follow `PROMPTS.md`.
 
 Every step ends with `make verify` (tests, plus ESLint, TFLint and Checkov once configured).
 
+## Make commands
+
+`make help` prints this list.
+
+| Command | What it does |
+|---|---|
+| `make help` | List the targets |
+| `make init` | Download Terraform providers |
+| `make plan` | Show what Terraform would change |
+| `make preflight` | Check tools, AWS login, Region and model access |
+| `make apply` | Create or update the platform, then enable the model |
+| `make outputs` | Print the Terraform outputs, one per line |
+| `make deploy SERVICE=catalogue-api` | Build and deploy one service. `SERVICE` is `catalogue-api` or `chat-service` |
+| `make deploy-frontend` | Upload the static site and refresh CloudFront |
+| `make smoke` | Check the deployed site |
+| `make verify` | Run the tests of every service and the quality checks that are configured |
+| `make lint` | Run ESLint, TFLint and Checkov |
+| `make teammate-change` | Apply the change from your teammate |
+| `make revert-change` | Revert the change from your teammate |
+| `make destroy` | Empty the site bucket and image repositories, then destroy the stack |
+
+`make apply MODEL_PROFILE=<profile>` selects a different model profile.
+
 ## Repository layout
 
 ```
