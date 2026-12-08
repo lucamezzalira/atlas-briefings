@@ -16,7 +16,7 @@ Streams answers from a Bedrock model over WebSocket at `/ws/chat`, keeps the las
 - Limits: 4 KB per frame, 1 request in flight, 10 requests per minute, a ping every 30 seconds.
 - The model is called with `ConverseStreamCommand`. The model id, the extra request fields (parsed once at startup) and the token limit come from `BEDROCK_MODEL_ID`, `MODEL_REQUEST_FIELDS` and `MAX_TOKENS`.
 - Reasoning blocks count against `maxTokens`. Forward only text deltas to the client.
-- The system prompt lives in `src/prompt.js`: short trip briefings for the catalogue, nothing else.
+- The system prompt lives in `src/prompt.js`: short answers about the catalogue trips, including weather and places nearby. Decline anything that is not about a trip.
 
 ## Boundaries
 - Never log the text of a user message or of an answer.
