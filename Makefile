@@ -44,21 +44,5 @@ revert-change: ## Revert the change from your teammate
 		|| { echo "The revert failed. Log: /tmp/atlas-revert-change.log"; exit 1; }
 
 destroy: ## Empty the site bucket and image repositories, then destroy the stack
-	@bash -euo pipefail -c '\
-	  if region=$$(terraform -chdir=infra output -raw region 2>/dev/null); then \
-	    export AWS_REGION="$$region" AWS_DEFAULT_REGION="$$region"; \
-	    if bucket=$$(terraform -chdir=infra output -raw frontend_bucket 2>/dev/null); then \
-	      aws s3 rm "s3://$$bucket" --recursive --region "$$region"; \
-	    fi; \
-	    for key in catalogue_api_repository_url chat_service_repository_url; do \
-	      url=$$(terraform -chdir=infra output -raw "$$key"); \
-	      name=$${url##*/}; \
-	      digests=$$(aws ecr list-images --region "$$region" --repository-name "$$name" --query "imageIds[].imageDigest" --output text); \
-	      for digest in $$digests; do \
-	        if [ -n "$$digest" ] && [ "$$digest" != "None" ]; then \
-	          aws ecr batch-delete-image --region "$$region" --repository-name "$$name" --image-ids imageDigest="$$digest" >/dev/null; \
-	        fi; \
-	      done; \
-	    done; \
-	  fi'
+	scripts/empty-for-destroy.sh
 	terraform -chdir=infra destroy
