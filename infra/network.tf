@@ -77,7 +77,9 @@ resource "aws_vpc_endpoint" "interface" {
   vpc_endpoint_type   = "Interface"
   subnet_ids          = aws_subnet.private[*].id
   security_group_ids  = [aws_security_group.endpoints.id]
-  private_dns_enabled = true
+  # DynamoDB's interface service has no private DNS name. The catalogue task
+  # calls https://dynamodb.<region>.vpce.amazonaws.com instead.
+  private_dns_enabled = each.key != "dynamodb"
 }
 
 resource "aws_vpc_endpoint" "s3" {
