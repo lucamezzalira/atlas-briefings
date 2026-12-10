@@ -56,7 +56,7 @@ fi
 # Active model profile
 echo
 active="${MODEL_PROFILE:-$(grep -E '^\s*model_profile\s*=' infra/terraform.tfvars 2>/dev/null | sed -E 's/.*=\s*"?([^"]*)"?.*/\1/' | head -1)}"
-active="${active:-sonnet-4-6}"
+active="${active:-sonnet-5-5}"
 echo "Active model profile: $active (normal and streaming call):"
 if node scripts/preflight-stream.mjs "$active"; then
   pass "model profile $active works"

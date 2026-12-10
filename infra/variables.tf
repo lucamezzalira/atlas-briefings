@@ -27,7 +27,7 @@ variable "name_prefix" {
 
 variable "model_profile" {
   type        = string
-  default     = "sonnet-4-6"
+  default     = "sonnet-5-5"
   description = "Active key in infra/model-profiles.json."
 
   validation {
