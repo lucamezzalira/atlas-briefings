@@ -1,4 +1,4 @@
 # Copy with make configure instead of editing by hand.
 name_prefix   = "atlas-f01"
-model_profile = "sonnet-4-6"
+model_profile = "sonnet-5-5"
 region        = "eu-west-1"

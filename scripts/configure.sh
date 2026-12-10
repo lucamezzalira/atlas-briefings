@@ -37,7 +37,7 @@ valid_prefix() {
 }
 
 current_prefix="$(read_tfvars name_prefix "")"
-current_profile="$(read_tfvars model_profile "sonnet-4-6")"
+current_profile="$(read_tfvars model_profile "sonnet-5-5")"
 
 echo "Atlas Briefings workshop configuration"
 echo
