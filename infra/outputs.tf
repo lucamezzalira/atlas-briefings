@@ -77,3 +77,22 @@ output "bedrock_model_id" {
   description = "Model id of the active profile."
   value       = local.profile.model_id
 }
+
+output "bedrock_invocation_log_group" {
+  description = "Shared Bedrock invocation log group for the account (facilitator-owned)."
+  value       = "/bedrock/atlas/invocations"
+}
+
+output "name_prefix" {
+  description = "Fellow resource prefix for this stack."
+  value       = var.name_prefix
+}
+
+output "service_linked_roles" {
+  description = "Account service-linked roles required before apply (facilitator: make service-roles)."
+  value = {
+    ecs                  = data.aws_iam_role.ecs.arn
+    elasticloadbalancing = data.aws_iam_role.elasticloadbalancing.arn
+    cloudfront_vpc_origin = data.aws_iam_role.cloudfront_vpc_origin.arn
+  }
+}

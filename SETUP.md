@@ -42,3 +42,15 @@ macOS: `brew tap hashicorp/tap` then `brew install hashicorp/tap/terraform`. Oth
 
 ## AWS CLI v2 and Docker
 Use the installers from the AWS CLI documentation and from Docker. After installing Docker, start it before you run `make deploy`.
+
+## Shared account (facilitator)
+
+Fellows share one AWS account in `eu-west-1`. Before the room starts:
+
+1. The default VPC should already be deleted so all VPC quota slots are free.
+2. Run `make service-roles` once (creates ECS, load balancer, and CloudFront VPC origin service-linked roles).
+3. Run `make enable-bedrock-logging` once (shared log group `/bedrock/atlas/invocations` for step 5).
+
+Measured quotas on the workshop account (December 2026): 18 VPCs per Region, 20 gateway VPC endpoints per Region, 25 CloudFront VPC origins per account, 140 Fargate On-Demand vCPU. Fellows use one S3 gateway endpoint each (DynamoDB is an interface endpoint).
+
+Tell fellows to run `make configure`, then `make preflight`, then `make apply`. If apply fails because a service-linked role is missing, run `make service-roles` again.

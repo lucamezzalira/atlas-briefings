@@ -1,4 +1,4 @@
-.PHONY: help init plan preflight apply outputs deploy deploy-frontend smoke verify teammate-change revert-change destroy
+.PHONY: help init plan configure preflight prefix-check service-roles enable-bedrock-logging apply outputs deploy deploy-frontend smoke verify teammate-change revert-change destroy
 
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-18s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -7,12 +7,26 @@ init: ## Download Terraform providers
 	terraform -chdir=infra init
 
 plan: ## Show what Terraform would change
+	scripts/prefix-check.sh
 	terraform -chdir=infra plan
+
+configure: ## Write infra/terraform.tfvars interactively
+	scripts/configure.sh
 
 preflight: ## Check tools, AWS login, Region and model access
 	scripts/preflight.sh
 
+prefix-check: ## Verify fellow id and that the prefix is free in the account
+	scripts/prefix-check.sh
+
+service-roles: ## Facilitator: create service-linked roles before fellows apply
+	scripts/precreate-service-roles.sh
+
+enable-bedrock-logging: ## Facilitator: enable shared Bedrock invocation logging
+	scripts/enable-bedrock-invocation-logging.sh
+
 apply: ## Create or update the platform, then enable the model
+	scripts/prefix-check.sh
 	terraform -chdir=infra apply $(if $(MODEL_PROFILE),-var model_profile=$(MODEL_PROFILE),)
 	scripts/enable-bedrock.sh
 

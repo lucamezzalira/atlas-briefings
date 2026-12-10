@@ -1,5 +1,4 @@
-region                             = "eu-west-1"
-name_prefix                        = "atlas"
-model_profile                      = "sonnet-4-6"
-release_channel                    = "stable"
-enable_bedrock_invocation_logging  = true
+# Copy with make configure instead of editing by hand.
+name_prefix   = "atlas-f01"
+model_profile = "sonnet-4-6"
+region        = "eu-west-1"

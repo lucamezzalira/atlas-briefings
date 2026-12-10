@@ -16,6 +16,10 @@ resource "aws_vpc" "main" {
   cidr_block           = "10.40.0.0/16"
   enable_dns_support   = true
   enable_dns_hostnames = true
+
+  tags = {
+    Name = var.name_prefix
+  }
 }
 
 resource "aws_subnet" "private" {
@@ -61,6 +65,7 @@ locals {
     ecr_dkr         = "ecr.dkr"
     logs            = "logs"
     bedrock_runtime = "bedrock-runtime"
+    dynamodb        = "dynamodb"
   }
 }
 
@@ -82,17 +87,6 @@ resource "aws_vpc_endpoint" "s3" {
   route_table_ids   = [aws_route_table.private.id]
 }
 
-resource "aws_vpc_endpoint" "dynamodb" {
-  vpc_id            = aws_vpc.main.id
-  service_name      = "com.amazonaws.${var.region}.dynamodb"
-  vpc_endpoint_type = "Gateway"
-  route_table_ids   = [aws_route_table.private.id]
-}
-
 data "aws_ec2_managed_prefix_list" "s3" {
   name = "com.amazonaws.${var.region}.s3"
-}
-
-data "aws_ec2_managed_prefix_list" "dynamodb" {
-  name = "com.amazonaws.${var.region}.dynamodb"
 }

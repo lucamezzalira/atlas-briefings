@@ -1,6 +1,6 @@
 # Atlas Briefings
 
-This repository is a one-day workshop. You deploy a small travel site into your own AWS account, then change it with your coding agent. A visitor browses five trips and can ask an assistant for a short briefing.
+This repository is a one-day workshop. You deploy a small travel site into the shared workshop AWS account (your own VPC and resource names), then change it with your coding agent. A visitor browses five trips and can ask an assistant for a short briefing.
 
 ## Architecture
 
@@ -63,9 +63,13 @@ aws sts get-caller-identity
 
 The Region is eu-west-1.
 
+Everyone in this cohort shares one AWS account. Each fellow gets their own VPC and their own resource names. Pick your fellow id once with `make configure` before the first apply. Do not copy `terraform.tfstate` from someone else and do not change your `name_prefix` after apply.
+
 ## Deploy the base
 
 ```
+make configure
+make preflight
 make init
 make apply
 ```
@@ -107,10 +111,14 @@ Every step ends with `make verify` (tests, plus ESLint, TFLint and Checkov once 
 | Command | What it does |
 |---|---|
 | `make help` | List the targets |
+| `make configure` | Write `infra/terraform.tfvars` (your fellow id and model profile) |
 | `make init` | Download Terraform providers |
 | `make plan` | Show what Terraform would change |
-| `make preflight` | Check tools, AWS login, Region and model access |
+| `make preflight` | Check tools, AWS login, Region, fellow id, and the active model |
+| `make prefix-check` | Verify your fellow id is set and not already used in the account |
 | `make apply` | Create or update the platform, then enable the model |
+| `make service-roles` | Facilitator only: create account service-linked roles before fellows apply |
+| `make enable-bedrock-logging` | Facilitator only: shared Bedrock invocation logging for step 5 |
 | `make outputs` | Print the Terraform outputs, one per line |
 | `make deploy SERVICE=catalogue-api` | Build and deploy one service. `SERVICE` is `catalogue-api` or `chat-service` |
 | `make deploy-frontend` | Upload the static site and refresh CloudFront |
@@ -160,7 +168,9 @@ Docker must be running and able to build `linux/arm64`.
 
 An `AccessDenied` for Bedrock can come from an organization policy that blocks a Region used by the EU inference profile.
 
-Invocation logging conflicts when the account already has a logging configuration. Bedrock allows one logging configuration per account and Region. If apply fails on that resource, set `enable_bedrock_invocation_logging` to false in a private `terraform.tfvars` (do not commit it) and apply again, or ask your facilitator.
+Step 5 uses the shared Bedrock invocation log group `/bedrock/atlas/invocations`. The facilitator enables it with `make enable-bedrock-logging`. If that log group is missing, ask your facilitator.
+
+`make destroy` only deletes resources listed in your laptop's Terraform state. The same AWS login can still delete another fellow's stack from the console.
 
 ## Clean up
 
@@ -168,7 +178,7 @@ Invocation logging conflicts when the account already has a logging configuratio
 make destroy
 ```
 
-This empties the site bucket and the container repositories, then deletes the stack.
+This empties the site bucket and the container repositories, then deletes your stack from this laptop's state.
 
 ## Note
 

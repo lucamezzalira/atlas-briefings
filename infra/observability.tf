@@ -8,28 +8,6 @@ resource "aws_cloudwatch_log_group" "chat" {
   retention_in_days = 7
 }
 
-resource "aws_cloudwatch_log_group" "bedrock" {
-  name              = "/bedrock/${var.name_prefix}/invocations"
-  retention_in_days = 7
-}
-
-resource "aws_bedrock_model_invocation_logging_configuration" "this" {
-  count = var.enable_bedrock_invocation_logging ? 1 : 0
-
-  logging_config {
-    embedding_data_delivery_enabled = false
-    image_data_delivery_enabled     = false
-    text_data_delivery_enabled      = true
-
-    cloudwatch_config {
-      log_group_name = aws_cloudwatch_log_group.bedrock.name
-      role_arn       = aws_iam_role.bedrock_logging[0].arn
-    }
-  }
-
-  depends_on = [aws_iam_role_policy.bedrock_logging]
-}
-
 resource "aws_cloudwatch_dashboard" "overview" {
   dashboard_name = "${var.name_prefix}-overview"
 
