@@ -141,7 +141,7 @@ resource "aws_ecs_task_definition" "catalogue" {
       { name = "PORT", value = "3000" },
       { name = "AWS_REGION", value = var.region },
       { name = "CATALOGUE_TABLE", value = aws_dynamodb_table.catalogue.name },
-      { name = "AWS_ENDPOINT_URL_DYNAMODB", value = "https://dynamodb.${var.region}.vpce.amazonaws.com" },
+      { name = "AWS_ENDPOINT_URL_DYNAMODB", value = "https://${local.dynamodb_vpce_dns_name}" },
       { name = "LOG_LEVEL", value = "info" },
     ]
     logConfiguration = {
