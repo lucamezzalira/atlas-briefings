@@ -38,6 +38,8 @@ if ! aws iam get-role --role-name "$role_name" >/dev/null 2>&1; then
 fi
 
 log_arn="$(aws logs describe-log-groups --log-group-name-prefix "$log_group" --region "$region" --query 'logGroups[0].arn' --output text)"
+# DescribeLogGroups returns the group ARN with a trailing :* . Bedrock checks the stream ARN without it.
+log_arn="${log_arn%:\*}"
 policy_doc="$(cat <<EOF
 {
   "Version": "2012-10-17",
@@ -54,7 +56,7 @@ aws iam put-role-policy --role-name "$role_name" --policy-name bedrock-logging -
 role_arn="$(aws iam get-role --role-name "$role_name" --query Role.Arn --output text)"
 
 echo "==> Bedrock invocation logging configuration"
-aws bedrock put-model-invocation-logging-configuration --region "$region" --logging-config "{
+logging_config="{
   \"textDataDeliveryEnabled\": true,
   \"embeddingDataDeliveryEnabled\": false,
   \"imageDataDeliveryEnabled\": false,
@@ -62,6 +64,18 @@ aws bedrock put-model-invocation-logging-configuration --region "$region" --logg
     \"logGroupName\": \"$log_group\",
     \"roleArn\": \"$role_arn\"
   }
-}" >/dev/null
+}"
+ok=0
+for attempt in 1 2 3 4 5 6; do
+  if aws bedrock put-model-invocation-logging-configuration --region "$region" --logging-config "$logging_config" >/dev/null; then
+    ok=1
+    break
+  fi
+  echo "Bedrock has not accepted the logging role yet (attempt ${attempt}). Waiting."
+  sleep 5
+done
+if [ "$ok" != 1 ]; then
+  exit 1
+fi
 
 echo "Done. Fellows use log group $log_group in step 5."
