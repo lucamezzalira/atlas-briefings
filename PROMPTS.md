@@ -386,11 +386,15 @@ Expected result
 
 ## Step 5. How Bedrock behaves (10 min)
 
-1. Open the `dashboard_url` from `make outputs`. Ask the assistant 3 questions of different length and watch the Bedrock widgets move.
-2. Then give this prompt to your agent:
+1. Open the `dashboard_url` from `make outputs`. Ask the assistant 3 questions of different length and watch the Bedrock widgets move. Those widgets are shared: they move when anyone in the account calls that model, not only you.
+2. Then give this prompt to your agent (replace `FELLOW_PREFIX` with the `name_prefix` from `make outputs`):
 
 ```
-Use the AWS MCP server. In the Bedrock model invocation log group for my account, find the entries for my last 3 questions to the assistant (filter the log events or run a Logs Insights query, whichever the server allows). For each one tell me the input tokens, the output tokens, the latency, and whether the model used reasoning. Then explain in plain words what each number means for cost and for speed. Show me the command or query you used.
+Use the AWS MCP server. Read only. Do not delete or change Bedrock invocation logging or any log group.
+
+In the shared CloudWatch log group /bedrock/atlas/invocations, find the entries for my last 3 questions to the assistant. Filter so you only see my calls: identity.arn must contain "FELLOW_PREFIX-chat-task". Use a Logs Insights query or filter log events, whichever the server allows.
+
+For each entry tell me the input tokens, the output tokens, the latency, and whether the model used reasoning. Then explain in plain words what each number means for cost and for speed. Show me the command or query you used.
 ```
 
 Expected result

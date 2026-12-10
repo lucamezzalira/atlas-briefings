@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # preflight.sh
-# Read-only checks before the first deploy: tools, AWS login, Region, and a real
-# Bedrock call (normal and streaming) for every model profile in infra/model-profiles.json.
+# Read-only checks before the first deploy: tools, AWS login, Region, fellow id,
+# and a real Bedrock call (normal and streaming) for the active model profile.
 # It changes nothing in your account. Run it with: make preflight
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -44,24 +44,23 @@ else bad "Docker is not running"; fi
 command -v tflint >/dev/null && pass "tflint" || warn "tflint is not installed (needed in step 3). See SETUP.md"
 { command -v checkov >/dev/null || command -v uvx >/dev/null; } && pass "checkov or uvx" || warn "neither checkov nor uvx is installed (needed in step 3). See SETUP.md"
 
-# Models
+# Fellow id (shared account)
 echo
-echo "Models (a real call each, normal and streaming):"
+echo "Fellow id:"
+if scripts/prefix-check.sh; then
+  :
+else
+  fail=1
+fi
+
+# Active model profile
+echo
 active="${MODEL_PROFILE:-$(grep -E '^\s*model_profile\s*=' infra/terraform.tfvars 2>/dev/null | sed -E 's/.*=\s*"?([^"]*)"?.*/\1/' | head -1)}"
 active="${active:-sonnet-4-6}"
-works=()
-for p in $(node -p 'Object.keys(JSON.parse(require("fs").readFileSync("infra/model-profiles.json","utf8")).profiles).join(" ")'); do
-  echo "- $p"
-  if node scripts/preflight-stream.mjs "$p"; then works+=("$p"); fi
-done
-echo
-if [ "${#works[@]}" -eq 0 ]; then
-  bad "no model profile works in this account. Tell your facilitator."
+echo "Active model profile: $active (normal and streaming call):"
+if node scripts/preflight-stream.mjs "$active"; then
+  pass "model profile $active works"
 else
-  echo "Profiles that work here: ${works[*]:-none}"
-  case " ${works[*]} " in
-    *" $active "*) pass "your active profile ($active) works";;
-    *) bad "your active profile ($active) does not work. Run: make apply MODEL_PROFILE=${works[0]}";;
-  esac
+  bad "model profile $active does not work. Run make configure and pick another profile, or ask your facilitator."
 fi
 exit $fail

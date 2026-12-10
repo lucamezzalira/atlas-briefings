@@ -20,14 +20,6 @@ resource "aws_security_group" "tasks" {
   }
 
   egress {
-    description     = "DynamoDB gateway endpoint"
-    from_port       = 443
-    to_port         = 443
-    protocol        = "tcp"
-    prefix_list_ids = [data.aws_ec2_managed_prefix_list.dynamodb.id]
-  }
-
-  egress {
     description = "DNS"
     from_port   = 53
     to_port     = 53

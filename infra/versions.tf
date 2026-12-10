@@ -16,6 +16,7 @@ provider "aws" {
     tags = {
       Project   = "naitive-workshop"
       ManagedBy = "terraform"
+      Fellow    = var.name_prefix
     }
   }
 }
