@@ -25,7 +25,9 @@ service-roles: ## Facilitator: create service-linked roles before fellows apply
 enable-bedrock-logging: ## Facilitator: enable shared Bedrock invocation logging
 	scripts/enable-bedrock-invocation-logging.sh
 
-apply: ## Create or update the platform, then enable the model
+apply: ## Ask for your fellow id if needed, then create or update the platform and enable the model
+	scripts/configure.sh --if-needed
+	terraform -chdir=infra init
 	scripts/prefix-check.sh
 	terraform -chdir=infra apply $(if $(MODEL_PROFILE),-var model_profile=$(MODEL_PROFILE),)
 	scripts/enable-bedrock.sh

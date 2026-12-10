@@ -7,12 +7,15 @@ cd "$(cd "$(dirname "$0")/.." && pwd)"
 # shellcheck source=tfvar.sh
 source scripts/tfvar.sh
 
+tfvars="infra/terraform.tfvars"
+if [ "${1:-}" = "--if-needed" ] && [ -n "$(tfvar_value name_prefix "$tfvars")" ]; then
+  exit 0
+fi
+
 if [ ! -t 0 ]; then
   echo "Run make configure from a terminal (needs /dev/tty)." >&2
   exit 1
 fi
-
-tfvars="infra/terraform.tfvars"
 profiles="$(node -p 'Object.keys(JSON.parse(require("fs").readFileSync("infra/model-profiles.json","utf8")).profiles).join(" ")')"
 
 read_tfvars() {
@@ -98,4 +101,6 @@ EOF
 mv "$tmp" "$tfvars"
 echo
 echo "Wrote $tfvars"
-echo "Next: make preflight && make init && make apply"
+if [ "${1:-}" != "--if-needed" ]; then
+  echo "Next: make apply"
+fi

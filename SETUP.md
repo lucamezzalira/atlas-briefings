@@ -53,4 +53,4 @@ Fellows share one AWS account in `eu-west-1`. Before the room starts:
 
 Measured quotas on the workshop account (December 2026): 18 VPCs per Region, 20 gateway VPC endpoints per Region, 25 CloudFront VPC origins per account, 140 Fargate On-Demand vCPU. Fellows use one S3 gateway endpoint each (DynamoDB is an interface endpoint).
 
-Tell fellows to run `make configure`, then `make preflight`, then `make apply`. If apply fails because a service-linked role is missing, run `make service-roles` again.
+Tell fellows to run `make apply`. The first run asks for their fellow id, then creates the platform. `make preflight` still checks tools and the model. If apply fails because a service-linked role is missing, run `make service-roles` again.
