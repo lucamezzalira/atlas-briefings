@@ -45,7 +45,16 @@ if [ -n "$tf_region" ] && [ "$tf_region" != "eu-west-1" ]; then
 fi
 
 in_state() {
-  terraform -chdir=infra state list 2>/dev/null | grep -qxF "$1"
+  # Do not pipe `terraform state list` into `grep -q`. grep exits at the first
+  # match, terraform gets SIGPIPE, and pipefail then reports the resource as
+  # missing even when it is in the state file.
+  local listed
+  listed="$(terraform -chdir=infra state list 2>/dev/null || true)"
+  [[ "
+${listed}
+" == *"
+$1
+"* ]]
 }
 
 prefix_taken() {

@@ -63,16 +63,15 @@ aws sts get-caller-identity
 
 The Region is eu-west-1.
 
-Everyone in this cohort shares one AWS account. Each fellow gets their own VPC and their own resource names. Pick your fellow id once with `make configure` before the first apply. Do not copy `terraform.tfstate` from someone else and do not change your `name_prefix` after apply.
+Everyone in this cohort shares one AWS account. Each fellow gets their own VPC and their own resource names. `make apply` asks for your fellow id the first time. Do not copy `terraform.tfstate` from someone else and do not change your `name_prefix` after apply.
 
 ## Deploy the base
 
 ```
-make configure
-make preflight
-make init
 make apply
 ```
+
+The first run asks for your fellow id and model, downloads the Terraform providers, then creates the platform. Later runs keep the saved id.
 
 The first apply takes about 15 to 20 minutes because CloudFront needs time to create the private connection. This is a good moment to listen to the talk.
 
@@ -116,7 +115,7 @@ Every step ends with `make verify` (tests, plus ESLint, TFLint and Checkov once 
 | `make plan` | Show what Terraform would change |
 | `make preflight` | Check tools, AWS login, Region, fellow id, and the active model |
 | `make prefix-check` | Verify your fellow id is set and not already used in the account |
-| `make apply` | Create or update the platform, then enable the model |
+| `make apply` | Ask for your fellow id if needed, download providers, then create or update the platform and enable the model |
 | `make service-roles` | Facilitator only: create account service-linked roles before fellows apply |
 | `make enable-bedrock-logging` | Facilitator only: shared Bedrock invocation logging for step 5 |
 | `make outputs` | Print the Terraform outputs, one per line |
