@@ -23,6 +23,6 @@ create_slr() {
 
 create_slr ecs.amazonaws.com
 create_slr elasticloadbalancing.amazonaws.com
-create_slr vpc-origin.cloudfront.amazonaws.com
+create_slr vpcorigin.cloudfront.amazonaws.com
 
 echo "Done. Service-linked roles are ready for fellow applies."
