@@ -3,9 +3,11 @@
 # Verifies infra/terraform.tfvars has a valid fellow name_prefix and that the
 # prefix is not already used in the account by another stack.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck source=tfvar.sh
+source scripts/tfvar.sh
 
-tfvars="infra/terraform.tfvars"
+tfvars="$(pwd)/infra/terraform.tfvars"
 region="${AWS_REGION:-eu-west-1}"
 export AWS_REGION="$region"
 export AWS_DEFAULT_REGION="$region"
@@ -16,7 +18,7 @@ if [ ! -f "$tfvars" ]; then
   fail "missing $tfvars. Run: make configure"
 fi
 
-prefix="$(grep -E '^\s*name_prefix\s*=' "$tfvars" | sed -E 's/.*=\s*"?([^"#]+)"?.*/\1/' | tr -d ' ' | head -1)"
+prefix="$(tfvar_value name_prefix "$tfvars")"
 if [ -z "$prefix" ]; then
   fail "name_prefix is not set in $tfvars. Run: make configure"
 fi
@@ -37,7 +39,7 @@ if printf '%s' "$prefix" | grep -q -- '--'; then
   fail "name_prefix cannot contain --"
 fi
 
-tf_region="$(grep -E '^\s*region\s*=' "$tfvars" | sed -E 's/.*=\s*"?([^"#]+)"?.*/\1/' | tr -d ' ' | head -1)"
+tf_region="$(tfvar_value region "$tfvars")"
 if [ -n "$tf_region" ] && [ "$tf_region" != "eu-west-1" ]; then
   fail "region in $tfvars must be eu-west-1"
 fi

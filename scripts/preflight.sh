@@ -4,7 +4,10 @@
 # and a real Bedrock call (normal and streaming) for the active model profile.
 # It changes nothing in your account. Run it with: make preflight
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck source=tfvar.sh
+source scripts/tfvar.sh
+tfvars="$(pwd)/infra/terraform.tfvars"
 
 fail=0
 pass() { echo "PASS  $1"; }
@@ -55,7 +58,7 @@ fi
 
 # Active model profile
 echo
-active="${MODEL_PROFILE:-$(grep -E '^\s*model_profile\s*=' infra/terraform.tfvars 2>/dev/null | sed -E 's/.*=\s*"?([^"]*)"?.*/\1/' | head -1)}"
+active="${MODEL_PROFILE:-$(tfvar_value model_profile "$tfvars")}"
 active="${active:-sonnet-5-5}"
 echo "Active model profile: $active (normal and streaming call):"
 if node scripts/preflight-stream.mjs "$active"; then

@@ -3,7 +3,9 @@
 # Interactive setup for infra/terraform.tfvars. Replaces the file only after all
 # answers are valid. Ctrl-C before the final write leaves the old file.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck source=tfvar.sh
+source scripts/tfvar.sh
 
 if [ ! -t 0 ]; then
   echo "Run make configure from a terminal (needs /dev/tty)." >&2
@@ -16,13 +18,13 @@ profiles="$(node -p 'Object.keys(JSON.parse(require("fs").readFileSync("infra/mo
 read_tfvars() {
   local key="$1"
   local default="$2"
+  local val=""
   if [ -f "$tfvars" ]; then
-    local val
-    val="$(grep -E "^[[:space:]]*${key}[[:space:]]*=" "$tfvars" 2>/dev/null | sed -E 's/.*=\s*"?([^"#]+)"?.*/\1/' | tr -d ' ' | head -1)"
-    if [ -n "$val" ]; then
-      printf '%s' "$val"
-      return
-    fi
+    val="$(tfvar_value "$key" "$tfvars")"
+  fi
+  if [ -n "$val" ]; then
+    printf '%s' "$val"
+    return
   fi
   printf '%s' "$default"
 }
